@@ -10,10 +10,11 @@ import { Group } from "@mantine/core";
 import { MonotonePolygon } from "./MonotonePolygon";
 import { WarningMessage } from "../../../../../components/common/messages/WarningMessage";
 import { ActionableTile } from "../../../../../components/common/actionables/ActionableTile";
-import { IconTestPipe } from "@tabler/icons-react";
+import { IconCell, IconTestPipe } from "@tabler/icons-react";
 import type { Point } from "../math/Point";
 import { DelaunayTriangulationCanvas } from "./DelaunayTriangulationCanvas";
 import { DelaunayTriangulation } from "./DelaunayTriangulation";
+import { VoronaiDiagram } from "./VoronaiDiagram";
 
 const EXAMPLE = [
     { x: 532, y: 59 },
@@ -37,6 +38,38 @@ type TriangulationManagerProps = {
 };
 
 type TriangulationAlgorithm = "Delaunay" | "SweepingLine";
+
+export type FlatVoronaiDiagram = {
+    flatSegmentSet: number[];
+    flatRaySet: number[];
+    cocircularPoints: Point[];
+};
+
+const RAY_OVERSHOOT = 1600;
+
+function toFlatVoronaiDiagram(diagram: VoronaiDiagram): FlatVoronaiDiagram {
+    const flatSegmentSet = diagram
+        .getSegments()
+        .flatMap(({ a, b }) => [a.x, a.y, b.x, b.y]);
+
+    const flatRaySet = diagram
+        .getRays()
+        .flatMap(({ origin, direction, distanceToEdge }) => {
+            const length = distanceToEdge + RAY_OVERSHOOT;
+            return [
+                origin.x,
+                origin.y,
+                origin.x + direction.x * length,
+                origin.y + direction.y * length,
+            ];
+        });
+
+    return {
+        flatSegmentSet,
+        flatRaySet,
+        cocircularPoints: diagram.getCocircularPoints(),
+    };
+}
 
 export function useTriangulationManager(
     props: TriangulationManagerProps,
@@ -62,8 +95,14 @@ export function useTriangulationManager(
     // Points.
     const [points, setPoints] = useState<Point[]>([]);
 
+    // Should the Voronai diagram be shown (Delaunay tab only).
+    const [showVoronai, setShowVoronai] = useState(false);
+
     // Set of triangulation lines.
     let flatTriangulationSet: number[] = [];
+
+    // Voronai diagram.
+    let voronaiDiagram: FlatVoronaiDiagram | null = null;
 
     // Errors and warnings.
     const warnings: string[] = [];
@@ -96,6 +135,17 @@ export function useTriangulationManager(
                     warnings.push(result.error.message);
                 } else {
                     flatTriangulationSet = Array.from(lines.values()).flat();
+
+                    if (showVoronai) {
+                        const voronaiDiagramResult = VoronaiDiagram.create(result.value);
+                        if (!voronaiDiagramResult.success) {
+                            warnings.push(voronaiDiagramResult.error.message);
+                        } else {
+                            voronaiDiagram = toFlatVoronaiDiagram(
+                                voronaiDiagramResult.value,
+                            );
+                        }
+                    }
                 }
             }
             break;
@@ -200,6 +250,7 @@ export function useTriangulationManager(
     // React to changes of tab. When the tab is changed, clear the canvas and options completelly.
     useEffect(() => {
         setIsClosed(false);
+        setShowVoronai(false);
         setOptionsVisibility({
             draggableMode: true,
             addableMode: true,
@@ -226,6 +277,7 @@ export function useTriangulationManager(
                         options={options}
                         points={points}
                         flatTriangulationSet={flatTriangulationSet}
+                        voronaiDiagram={voronaiDiagram}
                         onAddPoint={addPoint}
                         onDeletePoint={deletePoint}
                         onMovePoint={movePoint}
@@ -292,9 +344,31 @@ export function useTriangulationManager(
                     </Group>
                 }
                 bottomChildren={
-                    <ActionableTile onClick={showExample} tooltip="Show example.">
-                        <IconTestPipe onClick={() => {}}></IconTestPipe>
-                    </ActionableTile>
+                    <div
+                        style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: "0.5em",
+                            width: "100%",
+                        }}
+                    >
+                        <ActionableTile onClick={showExample} tooltip="Show example.">
+                            <IconTestPipe onClick={() => {}}></IconTestPipe>
+                        </ActionableTile>
+                        {tab === "Delaunay" && (
+                            <ActionableTile
+                                active={showVoronai}
+                                onClick={() => setShowVoronai((current) => !current)}
+                                tooltip={
+                                    showVoronai
+                                        ? "Hide Voronai diagram."
+                                        : "Visualize Voronai diagram."
+                                }
+                            >
+                                <IconCell onClick={() => {}}></IconCell>
+                            </ActionableTile>
+                        )}
+                    </div>
                 }
             />
         ),

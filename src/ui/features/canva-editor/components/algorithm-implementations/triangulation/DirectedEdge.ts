@@ -1,4 +1,5 @@
-import type { Point } from "../math/Point";
+import { createPoint, type Point } from "../math/Point";
+import type { Vector } from "../math/Vector";
 import type { Triangle } from "./Triangle";
 
 export class DirectedEdge {
@@ -39,5 +40,19 @@ export class DirectedEdge {
 
     public getTriangle() {
         return this.triangle;
+    }
+
+    public computePerpendicularVector(): Vector {
+        const abx = this.b.x - this.a.x;
+        const aby = this.b.y - this.a.y;
+
+        return {
+            x: -aby,
+            y: abx,
+        };
+    }
+
+    public computeMiddlePoint(): Point {
+        return createPoint((this.a.x + this.b.x) / 2, (this.a.y + this.b.y) / 2);
     }
 }
