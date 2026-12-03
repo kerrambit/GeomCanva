@@ -1,5 +1,5 @@
 import type { Result } from "../../../../../../types/Result";
-import { createPoint, type Point } from "../math/Point";
+import { createPoint, type Point } from "./Point";
 import { DirectedEdge } from "./DirectedEdge";
 
 export class Triangle {

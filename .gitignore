@@ -19,7 +19,6 @@ test-results
 playwright-report
 tmp
 __pycache__
-volsegtools_tmp
 src/electron/build-info.ts
 
 # Editor directories and files

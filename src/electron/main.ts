@@ -111,9 +111,7 @@ app.on("ready", async () => {
 
 /**
  * Implements the "minimize to tray/background" behavior. This behavior is used by some other apps such as Discord or Teams.
- * Function also stops and quits the server process.
  * @param mainWindow main window to close
- * @param serverProcess server process or null if there is no server process to stop
  */
 function handleCloseEvents(mainWindow: BrowserWindow): void {
     let willClose = false;

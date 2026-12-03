@@ -4,8 +4,8 @@ import { getRandomInteger } from "../math/getRandomInteger";
 import { inCircle } from "../math/isCircle";
 import { orientation } from "../math/Orientation";
 import type { Point } from "../math/Point";
-import { DirectedEdge } from "./DirectedEdge";
-import { Triangle } from "./Triangle";
+import { DirectedEdge } from "../math/DirectedEdge";
+import { Triangle } from "../math/Triangle";
 
 export class DelaunayTriangulation {
     private directedEdges: Set<DirectedEdge>;

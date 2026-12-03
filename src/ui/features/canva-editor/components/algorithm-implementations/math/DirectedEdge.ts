@@ -1,5 +1,5 @@
-import { createPoint, type Point } from "../math/Point";
-import type { Vector } from "../math/Vector";
+import { createPoint, type Point } from "./Point";
+import type { Vector } from "./Vector";
 import type { Triangle } from "./Triangle";
 
 export class DirectedEdge {

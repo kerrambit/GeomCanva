@@ -2,8 +2,8 @@ import type { Result } from "../../../../../../types/Result";
 import type { Point } from "../math/Point";
 import { normalizeVector, type Vector } from "../math/Vector";
 import type { DelaunayTriangulation } from "./DelaunayTriangulation";
-import type { DirectedEdge } from "./DirectedEdge";
-import type { Triangle } from "./Triangle";
+import type { DirectedEdge } from "../math/DirectedEdge";
+import type { Triangle } from "../math/Triangle";
 
 export type VoronaiSegment = {
     a: Point;
